@@ -1,20 +1,12 @@
-//! By convention, root.zig is the root source file when making a library. If
-//! you are making an executable, the convention is to delete this file and
-//! start with main.zig instead.
 const std = @import("std");
-const this = @import("heap.zig");
-const testing = std.testing;
-
-pub export fn add(a: i32, b: i32) i32 {
-    return a + b;
-}
-
-test "basic add functionality" {
-    try testing.expect(add(3, 7) == 10);
-}
+const alloc = @import("heap.zig");
 
 test "attempt to map" {
-    var alloc = this.Allocator.init();
-    const ptr: *anyopaque = try alloc.alloc(1000);
-    try alloc.free(ptr);
+    var allocator = alloc.Allocator.init(alloc.AllocationStrategy.NewMap);
+    const ptr: []u8 = try allocator.alloc(123);
+    defer allocator.free(ptr);
+
+    std.mem.copyForwards(u8, ptr, "HELLO WORLD\n");
+    
+    std.debug.print("0x{X}\n", .{ptr});
 }
